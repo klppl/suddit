@@ -1,0 +1,10 @@
+# Reddit "script" app credentials — create at https://old.reddit.com/prefs/apps
+client_id     = "your_client_id"
+client_secret = "your_client_secret"
+
+# Your Reddit account
+username = "your_username"
+password = "your_password"
+
+# Preview without modifying anything
+dry_run = true
