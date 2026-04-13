@@ -4,7 +4,10 @@ A tiny Python script that overwrites and deletes all your Reddit comments and su
 
 ## Setup
 
-1. Create a Reddit "script" app at <https://old.reddit.com/prefs/apps> and note the client ID and secret.
+1. Create a Reddit app at <https://old.reddit.com/prefs/apps>:
+   - Type: **script**
+   - Redirect URI: `http://localhost:8080` (required by the form but unused for script apps)
+   - Note the client ID (under the app name) and client secret.
 2. Copy the example config and fill it in:
 
    ```sh
