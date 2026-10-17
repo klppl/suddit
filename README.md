@@ -1,5 +1,7 @@
 # suddit
 
+[![License: Lagom](https://img.shields.io/badge/license-lagom-9E2B25)](https://klppl.github.io/lagom-license/)
+
 A tiny Python script that overwrites and deletes all your Reddit comments and submissions.
 
 ## Setup
