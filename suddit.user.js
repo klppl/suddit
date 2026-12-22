@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         suddit
 // @namespace    https://github.com/klppl/suddit
-// @version      1.0.0
+// @version      1.1.0
 // @description  Export, overwrite and delete your own Reddit comments and posts. No API key needed.
 // @match        https://old.reddit.com/*
 // @noframes
@@ -17,6 +17,9 @@
   const SORTS = ["new", "hot", "top", "controversial"];
   const TIMEFRAMES = ["all", "year", "month", "week", "day", "hour"];
   const MAX_ATTEMPTS = 6;
+  // Listings stop at about 1000 items. A "new" listing that ends well before
+  // that holds everything, so the other sort orders would only repeat it.
+  const FULL_LISTING = 900;
 
   class StoppedError extends Error {}
   // The whole run must end: logged out, or Reddit keeps refusing.
@@ -110,6 +113,9 @@
       this.wait = 0;
       this.modhash = "";
       this.user = "";
+      // Section -> did "new" hold everything? Decided once, on the first scan:
+      // after deletions a short listing no longer proves that nothing is left.
+      this.complete = new Map();
     }
 
     // Spread the remaining quota over the time left until Reddit resets it.
@@ -232,9 +238,13 @@
     const listings = listingsFor(o);
     let failed = 0;
     for (const [i, l] of listings.entries()) {
+      const covered = reddit.complete.get(l.section === "search" ? "submitted" : l.section);
+      if (!o.thorough && covered && (l.section === "search" || l.sort !== "new")) continue;
+      let count = 0;
       progress(`Scanning ${l.section}/${l.sort}/${l.t} – ${found.length} found`, i / listings.length);
       try {
         for await (const children of reddit.listing(l)) {
+          count += children.length;
           for (const item of children) {
             const { name, author } = item.data;
             if (seen.has(name) || author?.toLowerCase() !== reddit.user.toLowerCase()) continue;
@@ -246,6 +256,7 @@
             }
           }
         }
+        if (l.sort === "new" && !reddit.complete.has(l.section)) reddit.complete.set(l.section, count < FULL_LISTING);
       } catch (e) {
         if (e instanceof FatalError || e instanceof StoppedError) throw e;
         failed++;
@@ -379,6 +390,7 @@
           <label><input type="checkbox" name="keepDistinguished"> Keep mod-distinguished</label>
         </fieldset>
         <fieldset><legend>Pace</legend>
+          <label><input type="checkbox" name="thorough"> Thorough scan: read every sort order</label>
           <div class="row"><span>Seconds</span><input name="delay" inputmode="decimal" value="2" aria-label="Minimum seconds between requests"></div>
           <label><input type="checkbox" name="remember"> Remember these settings</label>
         </fieldset>
@@ -460,6 +472,7 @@
       deleteComments: on("deleteComments"),
       deletePosts: on("deletePosts"),
       deleteAnyway: on("deleteAnyway"),
+      thorough: on("thorough"),
       text: field("text").value.trim(),
       minDelay: readNumber("delay", "Pace", { min: 1, optional: false }) * 1000,
       filters: {

@@ -30,6 +30,7 @@ Lists what matches and changes nothing, unless you add --yes.
   --score-below N       --score-above N
   --older-than DAYS     --newer-than DAYS
   --keep-gilded         --keep-saved         --keep-distinguished
+  --thorough            read every sort order, even if "new" looks complete
   --delay SECONDS       minimum time between requests (default 2)
 
 The cookie is read from SUDDIT_SESSION, or on macOS from the login keychain
@@ -39,7 +40,7 @@ const bool = { type: "boolean" };
 const string = { type: "string" };
 const FLAGS = {
   help: bool, yes: bool, overwrite: bool, comments: bool, posts: bool, export: bool,
-  "delete-anyway": bool, "keep-gilded": bool, "keep-saved": bool, "keep-distinguished": bool,
+  "delete-anyway": bool, thorough: bool, "keep-gilded": bool, "keep-saved": bool, "keep-distinguished": bool,
   text: string, "export-dir": string, only: string, except: string, delay: string,
   "score-below": string, "score-above": string, "older-than": string, "newer-than": string,
 };
@@ -71,6 +72,7 @@ function readOptions(argv) {
     deleteComments: v.comments ?? true,
     deletePosts: v.posts ?? true,
     deleteAnyway: v["delete-anyway"] ?? false,
+    thorough: v.thorough ?? false,
     text: (v.text ?? "").trim(),
     minDelay: (number("delay", 1) ?? 2) * 1000,
     filters: {

@@ -86,9 +86,30 @@ test("export only changes nothing", async () => {
 
 test("rescans to reach items behind the listing cap, and exports originals", async () => {
   const f = fake(Array.from({ length: 250 }, (_, i) => comment(i)), { window: 120 });
-  assert.equal((await f.go(options({ export: true }))).deleted, 250);
+  assert.equal((await f.go(options({ export: true, thorough: true }))).deleted, 250);
   assert.deepEqual(f.downloads.map((d) => d.length), [120, 120, 10]);
   assert.ok(f.downloads.flat().every((b) => b !== "gone"));
+});
+
+test("reads other sort orders only when needed", async () => {
+  const reads = async (n, extra) => {
+    const f = fake(Array.from({ length: n }, (_, i) => comment(i)));
+    await f.reddit.login();
+    const found = await s.scan(f.reddit, options(extra), new Set(), { log() {}, progress() {} });
+    assert.equal(found.length, n);
+    return f.calls.length - 1;
+  };
+  assert.equal(await reads(26), 2);
+  assert.equal(await reads(26, { thorough: true }), 36);
+  assert.ok((await reads(950)) > 100);
+});
+
+test("a short listing after deletions does not count as complete", async () => {
+  const f = fake([]);
+  f.reddit.complete.set("comments", false).set("submitted", true);
+  await f.reddit.login();
+  await s.scan(f.reddit, options(), new Set(), { log() {}, progress() {} });
+  assert.equal(f.calls.length - 1, 15);
 });
 
 test("failed overwrite skips the delete unless told otherwise", async () => {

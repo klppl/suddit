@@ -21,7 +21,7 @@ Good to know:
 - Deleting is permanent. Try it first with a narrow filter, such as one subreddit.
 - Reddit allows roughly 100 requests per 10 minutes, and overwrite + delete takes two per item, so expect about 5 items per minute. The script follows Reddit's rate limit headers and retries by itself.
 - Keep the tab visible in its own window. Browsers slow down background tabs.
-- Reddit lists only about 1000 items per sort order. The script goes through all sort orders and rescans after deleting, but very old items can still be out of reach.
+- Reddit lists only about 1000 items per sort order. If you have fewer than that, one list per type is enough and the scan takes seconds. Otherwise the script goes through all sort orders and rescans after deleting, but very old items can still be out of reach. If items seem to be missing, use the thorough scan (`--thorough`).
 - Automated deletion may get an account flagged. Some PowerDeleteSuite users have reported bans.
 
 Run the tests with `node --test`.
