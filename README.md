@@ -2,7 +2,9 @@
 
 [![License: Lagom](https://img.shields.io/badge/license-lagom-9E2B25)](https://klppl.github.io/lagom-license/)
 
-Overwrites and deletes your Reddit comments and submissions. Three versions:
+Bulk delete your Reddit history: export, overwrite and delete all your Reddit comments and posts, without an API key. An alternative to PowerDeleteSuite, with filters for subreddit, score and age.
+
+Three versions:
 
 - **`suddit.user.js`**: runs in your browser and uses your logged-in session. No API key needed. Use this one if you can't create a Reddit app.
 - **`suddit.js`**: headless command for the terminal, cron or Docker. Uses your session cookie. No API key or browser needed, only Node 22+.
